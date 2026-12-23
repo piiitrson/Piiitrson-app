@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Piiitrson app</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --glass: rgba(255, 255, 255, 0.065);
+      --glass-strong: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.62);
+      --text-dim: rgba(255, 255, 255, 0.38);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --tab-bar-h: 64px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --col-match: #0a84ff;
+      --col-kolo: #30d158;
+      --col-plavani: #ff9f0a;
+      --col-beh: #ffd60a;
+      --col-cviceni: #bf5af2;
+      --col-test: #ff453a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .iphone-app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      background: var(--bg);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      background: rgba(12, 12, 14, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .top-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .content {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px calc(var(--tab-bar-h) + var(--safe-bottom) + 24px);
+    }
+
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      height: calc(var(--tab-bar-h) + var(--safe-bottom));
+      padding: 6px 6px var(--safe-bottom);
+      background: rgba(18, 18, 20, 0.84);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      user-select: none;
+    }
+
+    .tab-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 14px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .tab-btn:active { transform: scale(0.94); }
+    .tab-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: screen;
+      opacity: 0.72;
+      transition: opacity 0.15s ease;
+    }
+    .tab-btn.active .nav-icon {
+      opacity: 1;
+    }
+    .tab-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .page {
+      display: none;
+      max-width: 720px;
+      margin: 0 auto;
+      animation: fadeUp 0.18s ease;
+    }
+    .page.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .home-grid,
+    .matches-layout,
+    .grades-layout,
+    .career-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .career-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .segmented-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      flex: 1 1 160px;
+      gap: 3px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .career-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .career-kpi {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .career-kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .career-kpi-val {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .career-sub-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .career-sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .career-sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .career-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 88px auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .career-trophy-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .career-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 2px 4px;
+    }
+    .career-counter-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .career-counter-val {
+      min-width: 22px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .career-season-card {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .career-season-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .career-season-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .career-season-tables-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .career-seasons-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .career-season-view-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .career-season-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .career-season-team {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .career-season-logo {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .career-season-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .career-season-stats strong { color: var(--text); }
+    .career-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .career-tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .subject-tile {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 11px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .subject-tile.avg-blue {
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.24), rgba(10, 132, 255, 0.05));
+      border-color: rgba(10, 132, 255, 0.35);
+    }
+    .subject-tile.avg-green {
+      background: linear-gradient(135deg, rgba(48, 209, 88, 0.24), rgba(48, 209, 88, 0.05));
+      border-color: rgba(48, 209, 88, 0.35);
+    }
+    .subject-tile.avg-yellow {
+      background: linear-gradient(135deg, rgba(255, 214, 10, 0.22), rgba(255, 214, 10, 0.04));
+      border-color: rgba(255, 214, 10, 0.35);
+    }
+    .subject-tile.avg-orange {
+      background: linear-gradient(135deg, rgba(255, 159, 10, 0.24), rgba(255, 159, 10, 0.05));
+      border-color: rgba(255, 159, 10, 0.35);
+    }
+    .subject-tile.avg-red {
+      background: linear-gradient(135deg, rgba(255, 69, 58, 0.26), rgba(255, 69, 58, 0.06));
+      border-color: rgba(255, 69, 58, 0.4);
+    }
+    .subject-tile.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    .subject-code { font-size: 14px; font-weight: 700; }
+    .subject-avg { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-danger {
+      background: rgba(255, 69, 58, 0.15);
+      border-color: rgba(255, 69, 58, 0.35);
+      color: #ff6961;
+    }
+
+    .cal-controls { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; }
+    .cal-month-label {
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      text-transform: capitalize;
+    }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-weekdays {
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .cal-day {
+      position: relative;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .cal-day.empty { pointer-events: none; }
+    .cal-day.today { border-color: rgba(255,255,255,0.45); font-weight: 700; }
+    .cal-day.selected { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.65); }
+    .cal-dots { display: flex; gap: 3px; height: 5px; align-items: center; justify-content: center; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      margin-bottom: 5px;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .item-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .item-meta { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .event-sport-card { flex-direction: column; align-items: stretch; gap: 8px; }
+    .event-sport-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .event-sport-head .badge { margin-bottom: 0; }
+    .event-sport-date { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .event-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .event-metric-box {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      padding: 7px 9px;
+      min-width: 0;
+    }
+    .event-metric-label { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--text-dim); }
+    .event-metric-val { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .event-sport-note { font-size: 12px; color: var(--text-muted); }
+
+    .empty-state { text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px 8px; }
+
+    .match-teams { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 3px; }
+    .team-inline { display: inline-flex; align-items: center; gap: 5px; }
+    .team-logo { width: 20px; height: 20px; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+
+    .autocomplete-wrap { position: relative; }
+    .autocomplete-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-height: 210px;
+      overflow-y: auto;
+      background: rgba(22, 22, 26, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+    }
+    .autocomplete-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .autocomplete-item.active { background: rgba(255, 255, 255, 0.16); }
+    .autocomplete-league { font-size: 11px; color: var(--text-dim); flex-shrink: 0; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn.active { background: #ffffff; color: #000000; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-value { font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; }
+
+    .loops-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .loop-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 92px;
+    }
+    .loop-content { flex: 1 1 auto; min-width: 0; }
+    .loop-name { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .loop-time { font-size: 18px; font-weight: 700; }
+    .loop-meta { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+    .loop-thumb {
+      flex: 0 0 112px;
+      width: 112px;
+      height: 76px;
+      border-radius: 10px;
+      object-fit: contain;
+      padding: 4px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .chart-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+    .chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      height: 170px;
+      min-width: 480px;
+      padding: 8px 4px 2px;
+    }
+    .chart-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .chart-bar-bg {
+      width: 100%;
+      max-width: 26px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .chart-bar { width: 100%; border-radius: 8px; background: rgba(255, 255, 255, 0.85); transition: height 0.3s ease; }
+    .chart-val { font-size: 9px; color: var(--text-dim); height: 12px; white-space: nowrap; }
+    .chart-month { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 11px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 11px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.11);
+    }
+    select option { background: #141414; color: #fff; }
+    .hidden { display: none !important; }
+
+    .match-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 6px 0 6px 4px;
+      text-transform: capitalize;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: rgba(22, 22, 24, 0.96);
+      border-top: 1px solid rgba(255,255,255,0.22);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px calc(20px + var(--safe-bottom));
+      box-shadow: 0 -16px 48px rgba(0,0,0,0.7);
+    }
+
+    .cat-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: rgba(255,255,255,0.22); border-color: #ffffff; }
+
+    .status-note { font-size: 12px; color: #30d158; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="iphone-app">
+    <header class="top-bar">
+      <div class="top-bar-actions">
+        <button type="button" class="btn btn-sm" id="save-data-btn">Uložit</button>
+        <button type="button" class="btn btn-sm" id="load-data-btn">Nahrát</button>
+        <input type="file" id="load-data-input" accept="application/json,.json" class="hidden" />
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 1. DOMŮ -->
+      <section id="page-home" class="page active">
+        <div class="home-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="cal-controls">
+                <button type="button" class="btn btn-icon" id="cal-prev" aria-label="Předchozí měsíc">‹</button>
+                <div class="cal-month-label" id="cal-month-label"></div>
+                <button type="button" class="btn btn-icon" id="cal-next" aria-label="Další měsíc">›</button>
+              </div>
+            </div>
+
+            <div class="cal-weekdays">
+              <div>Po</div><div>Út</div><div>St</div><div>Čt</div><div>Pá</div><div>So</div><div>Ne</div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+
+            <div class="cal-legend" aria-label="Legenda kalendáře">
+              <span class="legend-item"><span class="dot" style="background:var(--col-match)"></span>Zápasy</span>
+              <span class="legend-item"><span class="dot" style="background:var(--col-kolo)"></span>Kolo</span>
+              <span class="legend-item"><span class="dot" style="background:var(--col-plavani)"></span>Plavání</span>
+              <span class="legend-item"><span class="dot" style="background:var(--col-beh)"></span>Běh</span>
+              <span class="legend-item"><span class="dot" style="background:var(--col-cviceni)"></span>Cvičení</span>
+              <span class="legend-item"><span class="dot" style="background:var(--col-test)"></span>Testy</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Události</div></div>
+            <div class="list" id="day-events-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Zápasy</div></div>
+            <div class="list" id="selected-day-matches-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. AKTIVITY -->
+      <section id="page-sport" class="page">
+        <div class="page-header">
+          <button type="button" class="btn btn-primary btn-sm" id="open-sport-modal">+ Přidat aktivitu</button>
+        </div>
+
+        <div class="segmented" id="sport-segmented">
+          <button type="button" class="seg-btn active" data-sport="kolo">Kolo</button>
+          <button type="button" class="seg-btn" data-sport="beh">Běh</button>
+          <button type="button" class="seg-btn" data-sport="plavani">Plavání</button>
+          <button type="button" class="seg-btn" data-sport="cviceni">Cvičení</button>
+        </div>
+
+        <div class="stats-grid" id="sport-stats-grid"></div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Měsíční přehled</div></div>
+          <div class="chart-scroll"><div class="chart-wrap" id="sport-chart"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title" id="sport-year-chart-title">Roční přehled</div></div>
+          <div class="chart-scroll"><div class="chart-wrap" id="sport-year-chart"></div></div>
+        </div>
+
+        <div class="card hidden" id="kolo-speed-year-card">
+          <div class="card-header"><div class="card-title">Roční přehled – Průměrná rychlost</div></div>
+          <div class="chart-scroll"><div class="chart-wrap" id="kolo-speed-year-chart"></div></div>
+        </div>
+
+        <div class="card" id="kolo-loops-card">
+          <div class="card-header"><div class="card-title">Nejrychlejší časy na okruzích</div></div>
+          <div class="loops-grid" id="kolo-loops-grid"></div>
+        </div>
+
+        <div class="card">
+          <button type="button" class="btn" id="toggle-all-activities" style="width:100%;">Zobrazit všechny aktivity</button>
+          <div class="list hidden" id="all-activities-list" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- 3. ZÁPASY -->
+      <section id="page-matches" class="page">
+        <div class="matches-layout">
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="match-form-title">Přidat zápas</div></div>
+            <form id="match-form" class="form-grid" autocomplete="off">
+              <input type="hidden" id="match-edit-id" />
+              <div>
+                <label for="match-sport">Sport</label>
+                <select id="match-sport">
+                  <option value="football">Fotbal</option>
+                  <option value="hockey">Hokej</option>
+                  <option value="floorball">Florbal</option>
+                </select>
+              </div>
+              <div class="autocomplete-wrap">
+                <label for="match-home">Domácí tým</label>
+                <input type="text" id="match-home" required />
+                <div class="autocomplete-menu hidden" id="match-home-menu" role="listbox"></div>
+              </div>
+              <div class="autocomplete-wrap">
+                <label for="match-away">Hostující tým</label>
+                <input type="text" id="match-away" required />
+                <div class="autocomplete-menu hidden" id="match-away-menu" role="listbox"></div>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label for="match-date">Datum</label>
+                  <input type="date" id="match-date" required />
+                </div>
+                <div>
+                  <label for="match-time">Čas výkopu</label>
+                  <input type="time" id="match-time" required />
+                </div>
+              </div>
+              <div>
+                <label for="match-channel">TV stanice</label>
+                <select id="match-channel">
+                  <option value="Oneplay">Oneplay</option>
+                  <option value="Nova Sport 1">Nova Sport 1</option>
+                  <option value="Nova Sport 2">Nova Sport 2</option>
+                  <option value="Nova Sport 3">Nova Sport 3</option>
+                  <option value="Nova Sport 4">Nova Sport 4</option>
+                  <option value="Nova Sport 5">Nova Sport 5</option>
+                  <option value="Nova Sport 6">Nova Sport 6</option>
+                  <option value="Canal+ Sport">Canal+ Sport</option>
+                  <option value="__custom__">Jiná / Vlastní stanice...</option>
+                </select>
+              </div>
+              <div id="custom-channel-wrap" class="hidden">
+                <label for="match-channel-custom">Vlastní název stanice / streamu</label>
+                <input type="text" id="match-channel-custom" placeholder="např. Lokotrans Arena / YouTube" />
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="match-submit-btn">Uložit zápas</button>
+                <button type="button" class="btn hidden" id="match-cancel-edit">Zrušit</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="matches-grouped-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. ZNÁMKY -->
+      <section id="page-grades" class="page">
+        <div class="stats-grid" id="grades-summary-grid" style="grid-template-columns: repeat(3, 1fr);"></div>
+
+        <div class="grades-layout">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Předměty</div></div>
+            <div class="subjects-grid" id="grades-subjects-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="grades-detail-title">Detail předmětu</div></div>
+            <div class="list" id="grades-detail-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Přidat známku</div></div>
+            <form id="grade-form" class="form-grid">
+              <div>
+                <label for="grade-subject">Předmět</label>
+                <select id="grade-subject" required></select>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label for="grade-value">Známka</label>
+                  <select id="grade-value" required>
+                    <option value="1">1</option><option value="1.5">1-</option>
+                    <option value="2">2</option><option value="2.5">2-</option>
+                    <option value="3">3</option><option value="3.5">3-</option>
+                    <option value="4">4</option><option value="4.5">4-</option>
+                    <option value="5">5</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="grade-weight">Váha</label>
+                  <select id="grade-weight">
+                    <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                    <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                    <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="grade-date">Datum</label>
+                <input type="date" id="grade-date" required />
+              </div>
+              <div>
+                <label for="grade-note">Poznámka</label>
+                <input type="text" id="grade-note" placeholder="např. písemka, ústní..." />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Uložit známku</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Přidat test</div></div>
+            <form id="test-form" class="form-grid">
+              <div>
+                <label for="test-subject">Předmět</label>
+                <select id="test-subject" required></select>
+              </div>
+              <div>
+                <label for="test-topic">Téma</label>
+                <input type="text" id="test-topic" placeholder="např. kvadratické rovnice, Kafka..." required />
+              </div>
+              <div>
+                <label for="test-date">Datum</label>
+                <input type="date" id="test-date" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Uložit test do kalendáře</button>
+              <div class="status-note" id="test-status"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CARRER MODE -->
+      <section id="page-career" class="page">
+        <div class="career-toolbar">
+          <div class="segmented-2" id="career-owner-seg">
+            <button type="button" class="seg-btn active" data-owner="mom">U mamky</button>
+            <button type="button" class="seg-btn" data-owner="dad">U taťky</button>
+          </div>
+          <div class="segmented-2" id="career-mode-seg">
+            <button type="button" class="seg-btn active" data-mode="club">Club</button>
+            <button type="button" class="seg-btn" data-mode="player">Player</button>
+          </div>
+        </div>
+
+        <div class="career-layout">
+          <div id="career-entries-list"></div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="career-form-title">Club</div></div>
+            <form id="career-form" class="form-grid" autocomplete="off">
+              <input type="hidden" id="cm-edit-id" />
+              <div>
+                <label for="cm-name" id="cm-name-label">Jméno týmu</label>
+                <input type="text" id="cm-name" required />
+              </div>
+
+              <div class="form-row-2" id="cm-club-wdl-row">
+                <div><label for="cm-matches">Zápasy</label><input type="number" min="0" id="cm-matches" value="0" /></div>
+                <div><label for="cm-wins">Výhry</label><input type="number" min="0" id="cm-wins" value="0" /></div>
+              </div>
+              <div class="form-row-3" id="cm-wdl-row">
+                <div><label for="cm-wins-player">Výhry</label><input type="number" min="0" id="cm-wins-player" value="0" /></div>
+                <div><label for="cm-draws">Remízy</label><input type="number" min="0" id="cm-draws" value="0" /></div>
+                <div><label for="cm-losses">Prohry</label><input type="number" min="0" id="cm-losses" value="0" /></div>
+              </div>
+              <div class="form-row-2 hidden" id="cm-club-dl-row">
+                <div><label for="cm-draws-club">Remízy</label><input type="number" min="0" id="cm-draws-club" value="0" /></div>
+                <div><label for="cm-losses-club">Prohry</label><input type="number" min="0" id="cm-losses-club" value="0" /></div>
+              </div>
+
+              <div id="cm-club-fields" class="form-grid">
+                <div class="form-row-2">
+                  <div><label for="cm-gf">Vstřelené góly</label><input type="number" min="0" id="cm-gf" value="0" /></div>
+                  <div><label for="cm-ga">Obdržené góly</label><input type="number" min="0" id="cm-ga" value="0" /></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="career-sub-box">
+                    <label for="cm-best-win">Nejvyšší výhra</label>
+                    <input type="text" id="cm-best-win" placeholder="např. 5:0" />
+                  </div>
+                  <div class="career-sub-box">
+                    <label for="cm-worst-loss">Nejvyšší prohra</label>
+                    <input type="text" id="cm-worst-loss" placeholder="např. 0:4" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="career-sub-box">
+                <div class="career-sub-head">
+                  <span>Sezóny a tabulky</span>
+                  <button type="button" class="btn btn-sm" id="cm-add-season">+ Sezóna</button>
+                </div>
+                <div class="career-sub-list" id="cm-seasons-list"></div>
+              </div>
+
+              <div class="career-sub-box">
+                <div class="career-sub-head">
+                  <span>Trofeje (liga)</span>
+                  <button type="button" class="btn btn-sm" id="cm-add-trophy">+ Trofej</button>
+                </div>
+                <div class="career-sub-list" id="cm-trophies-list"></div>
+              </div>
+
+              <div style="display:flex; gap:8px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="cm-submit-btn">Uložit</button>
+                <button type="button" class="btn hidden" id="cm-cancel-edit">Zrušit</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tab-bar" aria-label="Hlavní navigace">
+      <button type="button" class="tab-btn active" data-page="home">
+        <img class="nav-icon" src="domov.png" alt="" />
+        <span class="tab-label">Domů</span>
+      </button>
+      <button type="button" class="tab-btn" data-page="sport">
+        <img class="nav-icon" src="aktivity.png" alt="" />
+        <span class="tab-label">Aktivity</span>
+      </button>
+      <button type="button" class="tab-btn" data-page="matches">
+        <img class="nav-icon" src="zapasy.png" alt="" />
+        <span class="tab-label">Zápasy</span>
+      </button>
+      <button type="button" class="tab-btn" data-page="grades">
+        <img class="nav-icon" src="znamky.png" alt="" />
+        <span class="tab-label">Známky</span>
+      </button>
+      <button type="button" class="tab-btn" data-page="career">
+        <img class="nav-icon" src="carrer-mode.png" alt="" />
+        <span class="tab-label">Career</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="sport-modal">
+    <div class="modal-card">
+      <div class="card-header">
+        <div class="card-title" id="sport-modal-title">Přidat sportovní aktivitu</div>
+        <button type="button" class="btn btn-icon" id="close-sport-modal">×</button>
+      </div>
+
+      <div class="cat-picker" id="sport-cat-picker">
+        <button type="button" class="cat-pill active" data-cat="kolo"><span class="badge-dot" style="background:var(--col-kolo)"></span>Kolo</button>
+        <button type="button" class="cat-pill" data-cat="beh"><span class="badge-dot" style="background:var(--col-beh)"></span>Běh</button>
+        <button type="button" class="cat-pill" data-cat="plavani"><span class="badge-dot" style="background:var(--col-plavani)"></span>Plavání</button>
+        <button type="button" class="cat-pill" data-cat="cviceni"><span class="badge-dot" style="background:var(--col-cviceni)"></span>Cvičení</button>
+      </div>
+
+      <form id="sport-form" class="form-grid">
+        <input type="hidden" id="sp-edit-id" />
+        <div>
+          <label for="sp-date">Datum</label>
+          <input type="date" id="sp-date" required />
+        </div>
+
+        <div id="sp-fields-distance" class="form-grid">
+          <div class="form-row-2">
+            <div>
+              <label for="sp-dist" id="sp-dist-label">Vzdálenost (km)</label>
+              <input type="number" step="0.01" min="0" id="sp-dist" placeholder="např. 10" />
+            </div>
+            <div>
+              <label for="sp-time">Čas (min)</label>
+              <input type="number" step="0.1" min="0" id="sp-time" placeholder="např. 45" />
+            </div>
+          </div>
+        </div>
+
+        <div id="sp-fields-kolo">
+          <label for="sp-elev">Převýšení (m)</label>
+          <input type="number" step="1" min="0" id="sp-elev" placeholder="např. 320" />
+        </div>
+
+        <div id="sp-fields-cviceni" class="hidden">
+          <label for="sp-duration">Čas / délka (min)</label>
+          <input type="number" step="1" min="0" id="sp-duration" placeholder="např. 40" />
+        </div>
+
+        <div>
+          <label for="sp-note">Poznámka</label>
+          <textarea id="sp-note" rows="2" placeholder="např. Okruh #1"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="sport-submit-btn">Uložit aktivitu</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_EVENTS = 'lg_events_v1';
+      const STORAGE_SPORTS = 'lg_sports_v1';
+      const STORAGE_MATCHES = 'lg_matches_v1';
+      const STORAGE_GRADES = 'lg_grades_v1';
+      const STORAGE_CAREER = 'lg_career_v1';
+
+      const SUBJECTS = [
+        'CJL', 'ANJ', 'NEJ', 'MAT', 'FYZ', 'CHE', 'TEV',
+        'IKT', 'EKO', 'CNC', 'MRO', 'DEG', 'PRV', 'CAS'
+      ];
+
+      const KOLO_LOOPS = ['Okruh #1', 'Okruh #2', 'Okruh #3', 'Okruh #4', 'Okruh #5', 'Okruh #6'];
+      const KOLO_LOOP_IMAGES = {
+        'Okruh #1': 'okruh1.png', 'Okruh #2': 'okruh2.png', 'Okruh #3': 'okruh3.png',
+        'Okruh #4': 'okruh4.png', 'Okruh #5': 'okruh5.png', 'Okruh #6': 'okruh6.png'
+      };
+      const DEFAULT_TEAM_LOGO = 'logos/default.webp';
+
+      const TEAM_CATALOG = [
+        { name: 'Arsenal', logo: 'logos/arsenal.webp', league: 'PL' },
+        { name: 'Aston Villa', logo: 'logos/aston-villa.webp', league: 'PL', aliases: ['villa'] },
+        { name: 'Birmingham City', logo: 'logos/birmingham.webp', league: 'Championship' },
+        { name: 'Blackburn Rovers', logo: 'logos/blackburn.webp', league: 'Championship' },
+        { name: 'Bolton Wanderers', logo: 'logos/bolton.webp', league: 'League One' },
+        { name: 'Bournemouth', logo: 'logos/bournemouth.webp', league: 'PL', aliases: ['afc bournemouth'] },
+        { name: 'Brentford', logo: 'logos/brenford.webp', league: 'PL', aliases: ['brenford'] },
+        { name: 'Brighton', logo: 'logos/brighton.webp', league: 'PL' },
+        { name: 'Bristol City', logo: 'logos/bristol.webp', league: 'Championship' },
+        { name: 'Burnley', logo: 'logos/burnley.svg', league: 'Championship' },
+        { name: 'Cardiff City', logo: 'logos/cardiff.webp', league: 'Championship' },
+        { name: 'Charlton Athletic', logo: 'logos/charlton.webp', league: 'Championship' },
+        { name: 'Chelsea', logo: 'logos/chelsea.webp', league: 'PL' },
+        { name: 'Coventry City', logo: 'logos/coventry.webp', league: 'Championship' },
+        { name: 'Crystal Palace', logo: 'logos/crystal-palace.webp', league: 'PL' },
+        { name: 'Derby County', logo: 'logos/derby.png', league: 'Championship' },
+        { name: 'Everton', logo: 'logos/everton.webp', league: 'PL' },
+        { name: 'Fulham', logo: 'logos/fulham.webp', league: 'PL' },
+        { name: 'Hull City', logo: 'logos/hull.webp', league: 'Championship' },
+        { name: 'Ipswich Town', logo: 'logos/ipswich.webp', league: 'PL' },
+        { name: 'Leeds United', logo: 'logos/leeds.webp', league: 'Championship' },
+        { name: 'Lincoln City', logo: 'logos/lincoln.webp', league: 'League One' },
+        { name: 'Liverpool', logo: 'logos/liverpool.webp', league: 'PL' },
+        { name: 'Manchester City', logo: 'logos/manchester-city.webp', league: 'PL' },
+        { name: 'Manchester United', logo: 'logos/manchester-united.webp', league: 'PL' },
+        { name: 'Middlesbrough', logo: 'logos/middlesbrough.svg', league: 'Championship' },
+        { name: 'Millwall', logo: 'logos/millwall.webp', league: 'Championship' },
+        { name: 'Newcastle United', logo: 'logos/newcastle.webp', league: 'PL' },
+        { name: 'Norwich City', logo: 'logos/norwich.webp', league: 'Championship' },
+        { name: 'Nottingham Forest', logo: 'logos/nottingham.webp', league: 'PL' },
+        { name: 'Portsmouth', logo: 'logos/portsmouth.webp', league: 'Championship' },
+        { name: 'Preston North End', logo: 'logos/preston.svg', league: 'Championship' },
+        { name: 'QPR', logo: 'logos/qpr.webp', league: 'Championship' },
+        { name: 'Sheffield United', logo: 'logos/sheffield.svg', league: 'Championship' },
+        { name: 'Southampton', logo: 'logos/southampton.webp', league: 'PL' },
+        { name: 'Stoke City', logo: 'logos/stoke.webp', league: 'Championship' },
+        { name: 'Sunderland', logo: 'logos/sunderland.webp', league: 'Championship' },
+        { name: 'Swansea City', logo: 'logos/swansea.svg', league: 'Championship' },
+        { name: 'Tottenham', logo: 'logos/tottenham.webp', league: 'PL' },
+        { name: 'Watford', logo: 'logos/watford.webp', league: 'Championship' },
+        { name: 'West Brom', logo: 'logos/west-brom.webp', league: 'Championship' },
+        { name: 'West Ham', logo: 'logos/west-ham.webp', league: 'PL' },
+        { name: 'Wolves', logo: 'logos/wolves.webp', league: 'PL' },
+        { name: 'Wrexham', logo: 'logos/wrexham.webp', league: 'League One' },
+
+        { name: 'Alavés', logo: 'logos/alaves.webp', league: 'LaLiga' },
+        { name: 'Athletic Bilbao', logo: 'logos/bilbao.webp', league: 'LaLiga' },
+        { name: 'Atlético Madrid', logo: 'logos/atletico-madrid.svg', league: 'LaLiga' },
+        { name: 'Barcelona', logo: 'logos/barcelona.webp', league: 'LaLiga' },
+        { name: 'Celta Vigo', logo: 'logos/celta-vigo.webp', league: 'LaLiga' },
+        { name: 'Deportivo La Coruña', logo: 'logos/deportivo-coruna.webp', league: 'Segunda' },
+        { name: 'Elche', logo: 'logos/elche.webp', league: 'LaLiga' },
+        { name: 'Espanyol', logo: 'logos/espanyol.webp', league: 'LaLiga' },
+        { name: 'Getafe', logo: 'logos/getafe.webp', league: 'LaLiga' },
+        { name: 'Levante', logo: 'logos/levante.webp', league: 'LaLiga' },
+        { name: 'Málaga', logo: 'logos/malaga.svg', league: 'Segunda' },
+        { name: 'Osasuna', logo: 'logos/osasuna.webp', league: 'LaLiga' },
+        { name: 'Racing Santander', logo: 'logos/racing-santander.webp', league: 'Segunda' },
+        { name: 'Rayo Vallecano', logo: 'logos/rayo-vallecano.svg', league: 'LaLiga' },
+        { name: 'Real Betis', logo: 'logos/real-betis.webp', league: 'LaLiga' },
+        { name: 'Real Madrid', logo: 'logos/real-madrid.webp', league: 'LaLiga' },
+        { name: 'Real Sociedad', logo: 'logos/real-sociedad.webp', league: 'LaLiga' },
+        { name: 'Sevilla', logo: 'logos/sevilla.webp', league: 'LaLiga' },
+        { name: 'Valencia', logo: 'logos/valencia.webp', league: 'LaLiga' },
+        { name: 'Villarreal', logo: 'logos/villarreal.webp', league: 'LaLiga' },
+
+        { name: 'Augsburg', logo: 'logos/augsburg.webp', league: 'Bundesliga' },
+        { name: 'Bayern Munich', logo: 'logos/bayern.svg', league: 'Bundesliga' },
+        { name: 'Borussia Dortmund', logo: 'logos/dortmund.webp', league: 'Bundesliga' },
+        { name: 'Borussia Mönchengladbach', logo: 'logos/mgladbach.webp', league: 'Bundesliga', aliases: ['gladbach', 'mgladbach'] },
+        { name: 'Eintracht Frankfurt', logo: 'logos/frankfurt.webp', league: 'Bundesliga' },
+        { name: 'Elversberg', logo: 'logos/elverberg.webp', league: '2. Bundesliga' },
+        { name: 'Freiburg', logo: 'logos/freiburg.webp', league: 'Bundesliga' },
+        { name: 'Hamburger SV', logo: 'logos/hsv.webp', league: 'Bundesliga', aliases: ['hsv'] },
+        { name: 'Hoffenheim', logo: 'logos/hoffenheim.webp', league: 'Bundesliga' },
+        { name: '1. FC Köln', logo: 'logos/koln.webp', league: 'Bundesliga', aliases: ['koln', 'koeln'] },
+        { name: 'Bayer Leverkusen', logo: 'logos/leverkusen.svg', league: 'Bundesliga', aliases: ['leverkusen'] },
+        { name: 'Mainz 05', logo: 'logos/mainz.webp', league: 'Bundesliga', aliases: ['mainz'] },
+        { name: 'Paderborn', logo: 'logos/paderborn.webp', league: '2. Bundesliga' },
+        { name: 'RB Leipzig', logo: 'logos/rb-leipzig.webp', league: 'Bundesliga', aliases: ['leipzig'] },
+        { name: 'Schalke 04', logo: 'logos/schalke.webp', league: '2. Bundesliga', aliases: ['schalke'] },
+        { name: 'VfB Stuttgart', logo: 'logos/stuttgart.webp', league: 'Bundesliga', aliases: ['stuttgart'] },
+        { name: 'Union Berlin', logo: 'logos/union-berlin.webp', league: 'Bundesliga' },
+        { name: 'Werder Bremen', logo: 'logos/bremen.webp', league: 'Bundesliga', aliases: ['bremen'] },
+
+        { name: 'AC Milan', logo: 'logos/ac-milan.webp', league: 'Serie A', aliases: ['milan'] },
+        { name: 'Atalanta', logo: 'logos/atalanta.webp', league: 'Serie A' },
+        { name: 'Bologna', logo: 'logos/bologna.webp', league: 'Serie A' },
+        { name: 'Cagliari', logo: 'logos/cagliari.webp', league: 'Serie A' },
+        { name: 'Como', logo: 'logos/como.webp', league: 'Serie A' },
+        { name: 'Fiorentina', logo: 'logos/fiorentina.webp', league: 'Serie A' },
+        { name: 'Frosinone', logo: 'logos/frosione.webp', league: 'Serie B' },
+        { name: 'Genoa', logo: 'logos/genoa.webp', league: 'Serie A' },
+        { name: 'Inter Milan', logo: 'logos/inter.webp', league: 'Serie A', aliases: ['inter'] },
+        { name: 'Juventus', logo: 'logos/juventus.webp', league: 'Serie A' },
+        { name: 'Lazio', logo: 'logos/lazio.svg', league: 'Serie A' },
+        { name: 'Lecce', logo: 'logos/lecce.svg', league: 'Serie A' },
+        { name: 'Monza', logo: 'logos/monza.png', league: 'Serie A' },
+        { name: 'Napoli', logo: 'logos/napoli.webp', league: 'Serie A' },
+        { name: 'Parma', logo: 'logos/parma.png', league: 'Serie A' },
+        { name: 'AS Roma', logo: 'logos/roma.webp', league: 'Serie A', aliases: ['roma'] },
+        { name: 'Sassuolo', logo: 'logos/sassuolo.webp', league: 'Serie A' },
+        { name: 'Torino', logo: 'logos/torino.png', league: 'Serie A' },
+        { name: 'Udinese', logo: 'logos/udinese.webp', league: 'Serie A' },
+        { name: 'Venezia', logo: 'logos/venezia.webp', league: 'Serie A' },
+
+        { name: 'Angers', logo: 'logos/angers.webp', league: 'Ligue 1' },
+        { name: 'Auxerre', logo: 'logos/auxerre.webp', league: 'Ligue 1' },
+        { name: 'Brest', logo: 'logos/brest.webp', league: 'Ligue 1' },
+        { name: 'Le Havre', logo: 'logos/le-havre.webp', league: 'Ligue 1' },
+        { name: 'Le Mans', logo: 'logos/le-mans.svg', league: 'Ligue 2' },
+        { name: 'Lens', logo: 'logos/lens.webp', league: 'Ligue 1' },
+        { name: 'Lille', logo: 'logos/lille.webp', league: 'Ligue 1' },
+        { name: 'Lorient', logo: 'logos/lorient.webp', league: 'Ligue 1' },
+        { name: 'Lyon', logo: 'logos/lyon.webp', league: 'Ligue 1' },
+        { name: 'Marseille', logo: 'logos/marseille.webp', league: 'Ligue 1' },
+        { name: 'Monaco', logo: 'logos/monaco.webp', league: 'Ligue 1' },
+        { name: 'Nice', logo: 'logos/nice.webp', league: 'Ligue 1' },
+        { name: 'Paris FC', logo: 'logos/paris-fc.webp', league: 'Ligue 1' },
+        { name: 'PSG', logo: 'logos/psg.webp', league: 'Ligue 1' },
+        { name: 'Rennes', logo: 'logos/rennes.svg', league: 'Ligue 1' },
+        { name: 'Strasbourg', logo: 'logos/strasbourg.webp', league: 'Ligue 1' },
+        { name: 'Toulouse', logo: 'logos/toulouse.webp', league: 'Ligue 1' },
+        { name: 'Troyes', logo: 'logos/troyes.webp', league: 'Ligue 2' },
+
+        { name: 'AC Sparta Praha', logo: 'logos/acs.webp', league: 'Česká liga', aliases: ['sparta'] },
+        { name: 'Baník Ostrava', logo: 'logos/banik.webp', league: 'Česká liga', aliases: ['banik'] },
+        { name: 'Bohemians 1905', logo: 'logos/bohemians.webp', league: 'Česká liga', aliases: ['bohemians'] },
+        { name: 'FK Mladá Boleslav', logo: 'logos/fkmb.png', league: 'Česká liga', aliases: ['fk mb', 'mlada boleslav', 'boleslav'] },
+        { name: 'FK Pardubice', logo: 'logos/fk-pardubice.webp', league: 'Česká liga' },
+        { name: 'FK Teplice', logo: 'logos/teplice.webp', league: 'Česká liga', aliases: ['teplice'] },
+        { name: 'FC Hradec Králové', logo: 'logos/hradec-fc.png', league: 'Česká liga', aliases: ['hradec'] },
+        { name: 'FC Slovan Liberec', logo: 'logos/slovan-liberec.png', league: 'Česká liga', aliases: ['liberec'] },
+        { name: 'FC Viktoria Plzeň', logo: 'logos/viktoria-plzen.png', league: 'Česká liga', aliases: ['plzen'] },
+        { name: 'FC Zlín', logo: 'logos/zlin.png', league: 'Česká liga', aliases: ['zlin'] },
+        { name: 'FK Jablonec', logo: 'logos/jablonec.png', league: 'Česká liga', aliases: ['jablonec'] },
+        { name: '1. FC Slovácko', logo: 'logos/slovacko.webp', league: 'Česká liga', aliases: ['slovacko'] },
+        { name: 'SK Artis Brno', logo: 'logos/artis.png', league: 'Česká liga', aliases: ['artis'] },
+        { name: 'SK Dynamo České Budějovice', logo: 'logos/budejovice.png', league: 'Česká liga', aliases: ['budejovice'] },
+        { name: 'SK Sigma Olomouc', logo: 'logos/sigma-olomouc.png', league: 'Česká liga', aliases: ['sigma', 'olomouc'] },
+        { name: 'SK Slavia Praha', logo: 'logos/slavia.png', league: 'Česká liga', aliases: ['slavia'] },
+        { name: 'FC Zbrojovka Brno', logo: 'logos/zbrojovka.webp', league: 'Česká liga', aliases: ['zbrojovka'] }
+      ];
+
+      const HOCKEY_TEAM_CATALOG = [
+        { name: 'BK Mladá Boleslav', logo: 'logos/bkmb.png', league: 'ELH', aliases: ['mlada boleslav', 'boleslav'] },
+        { name: 'Bílí Tygři Liberec', logo: 'logos/liberec.png', league: 'ELH', aliases: ['liberec'] },
+        { name: 'HC Dynamo Pardubice', logo: 'logos/pardubice.png', league: 'ELH', aliases: ['pardubice', 'dynamo'] },
+        { name: 'HC Energie Karlovy Vary', logo: 'logos/kv.png', league: 'ELH', aliases: ['karlovy vary', 'kv'] },
+        { name: 'HC Kometa Brno', logo: 'logos/kometa.png', league: 'ELH', aliases: ['kometa', 'brno'] },
+        { name: 'HC Litvínov', logo: 'logos/litvinov.webp', league: 'ELH', aliases: ['litvinov'] },
+        { name: 'HC Motor České Budějovice', logo: 'logos/budejovice.png', league: 'ELH', aliases: ['motor'] },
+        { name: 'HC Oceláři Třinec', logo: 'logos/trinec.webp', league: 'ELH', aliases: ['trinec'] },
+        { name: 'HC Olomouc', logo: 'logos/olomouc.png', league: 'ELH', aliases: ['olomouc'] },
+        { name: 'HC Škoda Plzeň', logo: 'logos/plzen.webp', league: 'ELH', aliases: ['plzen'] },
+        { name: 'HC Sparta Praha', logo: 'logos/hcs.webp', league: 'ELH', aliases: ['sparta'] },
+        { name: 'HC Vítkovice Ridera', logo: 'logos/vitkovice.png', league: 'ELH', aliases: ['vitkovice'] },
+        { name: 'Mountfield HK', logo: 'logos/hk.png', league: 'ELH', aliases: ['hradec', 'mountfield'] },
+        { name: 'Rytíři Kladno', logo: 'logos/kladno.png', league: 'ELH', aliases: ['kladno'] },
+
+        { name: 'Anaheim Ducks', logo: 'logos/ducks.svg', league: 'NHL' },
+        { name: 'Boston Bruins', logo: 'logos/boston.webp', league: 'NHL' },
+        { name: 'Buffalo Sabres', logo: 'logos/sabres.svg', league: 'NHL' },
+        { name: 'Calgary Flames', logo: 'logos/calgary.webp', league: 'NHL' },
+        { name: 'Carolina Hurricanes', logo: 'logos/carolina.webp', league: 'NHL' },
+        { name: 'Chicago Blackhawks', logo: 'logos/chicago.webp', league: 'NHL' },
+        { name: 'Colorado Avalanche', logo: 'logos/colorado.webp', league: 'NHL' },
+        { name: 'Columbus Blue Jackets', logo: 'logos/columbus.webp', league: 'NHL' },
+        { name: 'Dallas Stars', logo: 'logos/dallas.webp', league: 'NHL' },
+        { name: 'Detroit Red Wings', logo: 'logos/detroit.png', league: 'NHL' },
+        { name: 'Edmonton Oilers', logo: 'logos/edmonton.svg', league: 'NHL' },
+        { name: 'Florida Panthers', logo: 'logos/florida.webp', league: 'NHL' },
+        { name: 'Los Angeles Kings', logo: 'logos/kings.webp', league: 'NHL' },
+        { name: 'Minnesota Wild', logo: 'logos/minnesota.webp', league: 'NHL', aliases: ['minnesota', 'wild'] },
+        { name: 'Montreal Canadiens', logo: 'logos/montreal.webp', league: 'NHL' },
+        { name: 'Nashville Predators', logo: 'logos/predators.svg', league: 'NHL' },
+        { name: 'New Jersey Devils', logo: 'logos/devils.webp', league: 'NHL' },
+        { name: 'New York Islanders', logo: 'logos/islanders.webp', league: 'NHL' },
+        { name: 'New York Rangers', logo: 'logos/rangers.webp', league: 'NHL' },
+        { name: 'Ottawa Senators', logo: 'logos/ottawa.webp', league: 'NHL' },
+        { name: 'Philadelphia Flyers', logo: 'logos/flyers.webp', league: 'NHL' },
+        { name: 'Pittsburgh Penguins', logo: 'logos/penguins.webp', league: 'NHL' },
+        { name: 'San Jose Sharks', logo: 'logos/sharks.webp', league: 'NHL' },
+        { name: 'Seattle Kraken', logo: 'logos/kraken.webp', league: 'NHL' },
+        { name: 'St. Louis Blues', logo: 'logos/blues.webp', league: 'NHL' },
+        { name: 'Tampa Bay Lightning', logo: 'logos/tampa.webp', league: 'NHL' },
+        { name: 'Toronto Maple Leafs', logo: 'logos/toronto.webp', league: 'NHL' },
+        { name: 'Utah Mammoth', logo: 'logos/utah.webp', league: 'NHL', aliases: ['utah', 'utah hc'] },
+        { name: 'Vancouver Canucks', logo: 'logos/canucks.webp', league: 'NHL', aliases: ['vancouver', 'canucks'] },
+        { name: 'Vegas Golden Knights', logo: 'logos/vegas.webp', league: 'NHL', aliases: ['vegas', 'golden knights'] },
+        { name: 'Washington Capitals', logo: 'logos/capitals.webp', league: 'NHL', aliases: ['washington', 'capitals', 'caps'] },
+        { name: 'Winnipeg Jets', logo: 'logos/winnipeg.webp', league: 'NHL', aliases: ['winnipeg', 'jets'] }
+      ];
+
+      function normalizeTeam(name) {
+        return (name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      const TEAM_LOGO_MAP = {};
+      TEAM_CATALOG.forEach(t => {
+        TEAM_LOGO_MAP[normalizeTeam(t.name)] = t.logo;
+        (t.aliases || []).forEach(a => { TEAM_LOGO_MAP[normalizeTeam(a)] = t.logo; });
+      });
+
+      const HOCKEY_LOGO_MAP = {};
+      HOCKEY_TEAM_CATALOG.forEach(t => {
+        HOCKEY_LOGO_MAP[normalizeTeam(t.name)] = t.logo;
+        (t.aliases || []).forEach(a => { HOCKEY_LOGO_MAP[normalizeTeam(a)] = t.logo; });
+      });
+
+      const CAT_META = {
+        match:   { label: 'Zápasy',  color: '#0a84ff' },
+        kolo:    { label: 'Kolo',    color: '#30d158' },
+        plavani: { label: 'Plavání', color: '#ff9f0a' },
+        beh:     { label: 'Běh',     color: '#ffd60a' },
+        cviceni: { label: 'Cvičení', color: '#bf5af2' },
+        test:    { label: 'Testy',   color: '#ff453a' }
+      };
+
+      function getTeamLogoSrc(name, sport) {
+        if (sport === 'floorball') return DEFAULT_TEAM_LOGO;
+        const key = normalizeTeam(name);
+        if (!key) return DEFAULT_TEAM_LOGO;
+        const map = sport === 'hockey' ? HOCKEY_LOGO_MAP : TEAM_LOGO_MAP;
+        if (map[key]) return map[key];
+        const tokens = key.split(' ').filter(t => t.length >= 3);
+        for (const [k, src] of Object.entries(map)) {
+          const kTokens = k.split(' ');
+          if (tokens.some(tok => kTokens.includes(tok))) return src;
+        }
+        return DEFAULT_TEAM_LOGO;
+      }
+
+      function escapeHTML(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderTeamWithLogo(name, sport, side = 'home', imgClass = 'team-logo') {
+        const src = getTeamLogoSrc(name, sport);
+        const logoHtml = `<img class="${imgClass}" src="${src}" alt="" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${DEFAULT_TEAM_LOGO}';}else{this.style.opacity='0.35';}" />`;
+        const safeName = escapeHTML(name);
+        return `<span class="team-inline">${logoHtml}<span>${safeName}</span></span>`;
+      }
+
+      function detectSport(match) {
+        return (match.sport === 'hockey' || match.sport === 'football' || match.sport === 'floorball') ? match.sport : 'football';
+      }
+
+      const MONTHS_CS = ['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
+      const MONTHS_SHORT = ['Led','Úno','Bře','Dub','Kvě','Čer','Čvc','Srp','Zář','Říj','Lis','Pro'];
+
+      function loadJSON(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function formatDateCS(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+      }
+      function formatGradeLabel(val) {
+        const n = Number(val);
+        return n === 1.5 ? '1-' : n === 2.5 ? '2-' : n === 3.5 ? '3-' : n === 4.5 ? '4-' : String(n);
+      }
+      function getAvgClass(avg) {
+        if (avg === null) return '';
+        if (avg < 1.5) return 'avg-blue';
+        if (avg < 2.5) return 'avg-green';
+        if (avg < 3.5) return 'avg-yellow';
+        if (avg < 4.5) return 'avg-orange';
+        return 'avg-red';
+      }
+      function formatPace(minPerKm) {
+        if (!isFinite(minPerKm) || minPerKm <= 0) return '–';
+        const mins = Math.floor(minPerKm);
+        const secs = Math.round((minPerKm - mins) * 60);
+        return secs === 60 ? `${mins + 1}:00 /km` : `${mins}:${String(secs).padStart(2, '0')} /km`;
+      }
+      function formatPace100m(minPer100m) {
+        if (!isFinite(minPer100m) || minPer100m <= 0) return '–';
+        const mins = Math.floor(minPer100m);
+        const secs = Math.round((minPer100m - mins) * 60);
+        return secs === 60 ? `${mins + 1}:00 /100 m` : `${mins}:${String(secs).padStart(2, '0')} /100 m`;
+      }
+      function formatHoursMinutes(minsVal) {
+        const totalMin = Math.round(Number(minsVal) || 0);
+        if (totalMin <= 0) return '–';
+        const hrs = Math.floor(totalMin / 60);
+        const mins = totalMin % 60;
+        return hrs > 0 ? (mins > 0 ? `${hrs} h ${mins} min` : `${hrs} h`) : `${mins} min`;
+      }
+      function confirmDelete(label) {
+        return window.confirm(`Opravdu chcete smazat: ${label}?`);
+      }
+
+      let events = loadJSON(STORAGE_EVENTS, []);
+      let sports = loadJSON(STORAGE_SPORTS, []);
+      let matches = loadJSON(STORAGE_MATCHES, []);
+      let grades = loadJSON(STORAGE_GRADES, []);
+      let careerSaves = loadJSON(STORAGE_CAREER, []);
+
+      let viewDate = new Date();
+      let selectedDate = todayISO();
+      let activeSport = 'kolo';
+      let modalSportCat = 'kolo';
+      let showAllActivities = false;
+      let selectedSubject = SUBJECTS[0];
+      let careerOwner = 'mom';
+      let careerMode = 'club';
+
+      const saveDataBtn = document.getElementById('save-data-btn');
+      const loadDataBtn = document.getElementById('load-data-btn');
+      const loadDataInput = document.getElementById('load-data-input');
+
+      saveDataBtn.addEventListener('click', () => {
+        const payload = { app: 'Piiitrson app', version: 8, exportedAt: new Date().toISOString(), events, sports, matches, grades, careerSaves };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `piiitrson-app-data-${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      loadDataBtn.addEventListener('click', () => { loadDataInput.value = ''; loadDataInput.click(); });
+      loadDataInput.addEventListener('change', async () => {
+        const file = loadDataInput.files && loadDataInput.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || !Array.isArray(parsed.events) || !Array.isArray(parsed.sports) || !Array.isArray(parsed.matches)) {
+            throw new Error('Neplatný formát souboru.');
+          }
+          if (!window.confirm('Nahraná data přepíšou aktuální data v aplikaci. Pokračovat?')) return;
+          events = parsed.events; sports = parsed.sports; matches = parsed.matches;
+          grades = Array.isArray(parsed.grades) ? parsed.grades : [];
+          if (Array.isArray(parsed.careerSaves)) careerSaves = parsed.careerSaves;
+          saveJSON(STORAGE_EVENTS, events); saveJSON(STORAGE_SPORTS, sports); saveJSON(STORAGE_MATCHES, matches);
+          saveJSON(STORAGE_GRADES, grades); saveJSON(STORAGE_CAREER, careerSaves);
+          renderCalendar(); renderDayEvents(); renderSelectedDayMatches(); renderSport(); renderMatchesList(); renderGrades(); renderCareer();
+          window.alert('Data byla úspěšně nahrána.');
+        } catch (err) {
+          window.alert(`Nepodařilo se nahrát data: ${err.message || 'neplatný soubor'}`);
+        }
+      });
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const pages = document.querySelectorAll('.page');
+      const contentEl = document.querySelector('.content');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.page;
+          tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+          pages.forEach(p => p.classList.toggle('active', p.id === `page-${target}`));
+          contentEl.scrollTop = 0;
+          if (target === 'sport') renderSport();
+          if (target === 'matches') renderMatchesList();
+          if (target === 'grades') renderGrades();
+          if (target === 'career') renderCareer();
+          if (target === 'home') { renderCalendar(); renderDayEvents(); renderSelectedDayMatches(); }
+        });
+      });
+
+      const calGrid = document.getElementById('cal-grid');
+      const calMonthLabel = document.getElementById('cal-month-label');
+
+      function renderCalendar() {
+        const y = viewDate.getFullYear(), m = viewDate.getMonth();
+        calMonthLabel.textContent = `${MONTHS_CS[m]} ${y}`;
+        let startWeekday = new Date(y, m, 1).getDay() - 1;
+        if (startWeekday < 0) startWeekday = 6;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const today = todayISO();
+
+        calGrid.innerHTML = '';
+        for (let i = 0; i < startWeekday; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-day empty';
+          calGrid.appendChild(empty);
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          if (iso === today) btn.classList.add('today');
+          if (iso === selectedDate) btn.classList.add('selected');
+          btn.dataset.date = iso;
+
+          const dayCats = new Set();
+          if (matches.some(mt => mt.date === iso)) dayCats.add('match');
+          sports.filter(sp => sp.date === iso).forEach(sp => { if (CAT_META[sp.cat]) dayCats.add(sp.cat); });
+          if (events.some(ev => ev.date === iso)) dayCats.add('test');
+
+          const dotsHtml = ['match', 'kolo', 'plavani', 'beh', 'cviceni', 'test']
+            .filter(cat => dayCats.has(cat))
+            .map(cat => `<span class="dot" style="background:${CAT_META[cat].color}"></span>`).join('');
+          btn.innerHTML = `<span>${d}</span><div class="cal-dots">${dotsHtml}</div>`;
+          calGrid.appendChild(btn);
+        }
+      }
+
+      calGrid.addEventListener('click', e => {
+        const btn = e.target.closest('.cal-day[data-date]');
+        if (!btn) return;
+        selectedDate = btn.dataset.date;
+        renderCalendar(); renderDayEvents(); renderSelectedDayMatches();
+      });
+      document.getElementById('cal-prev').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() - 1); renderCalendar(); });
+      document.getElementById('cal-next').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() + 1); renderCalendar(); });
+
+      function getSportMetricBoxes(act) {
+        if (act.cat === 'cviceni') return [{ label: 'Délka', val: formatHoursMinutes(act.duration || 0) }];
+        const boxes = [];
+        if (act.dist) boxes.push({ label: 'Vzdálenost', val: act.cat === 'plavani' ? `${Math.round(act.dist)} m` : `${act.dist} km` });
+        if (act.time) boxes.push({ label: 'Čas', val: formatHoursMinutes(act.time) });
+        if (act.cat === 'kolo' && act.elev) boxes.push({ label: 'Převýšení', val: `${Math.round(act.elev)} m` });
+        if (act.cat === 'kolo' && act.dist > 0 && act.time > 0) boxes.push({ label: 'Rychlost', val: `${(act.dist / (act.time / 60)).toFixed(1)} km/h` });
+        if (act.cat === 'beh' && act.dist > 0 && act.time > 0) boxes.push({ label: 'Tempo', val: formatPace(act.time / act.dist) });
+        if (act.cat === 'plavani' && act.dist > 0 && act.time > 0) boxes.push({ label: 'Tempo', val: formatPace100m(act.time / (act.dist / 100)) });
+        return boxes;
+      }
+
+      function renderSportMetricBoxesHtml(act) {
+        const boxes = getSportMetricBoxes(act);
+        if (!boxes.length) return '';
+        return `<div class="event-metrics-grid">${boxes.map(b => `<div class="event-metric-box"><div class="event-metric-label">${b.label}</div><div class="event-metric-val">${escapeHTML(b.val)}</div></div>`).join('')}</div>`;
+      }
+
+      function renderDayEvents() {
+        const listEl = document.getElementById('day-events-list');
+        const dayEvents = events.filter(ev => ev.date === selectedDate);
+        const daySports = sports.filter(sp => sp.date === selectedDate);
+        if (!dayEvents.length && !daySports.length) {
+          listEl.innerHTML = '<div class="empty-state">Žádné události na tento den</div>';
+          return;
+        }
+        const sportsHtml = daySports.map(sp => {
+          const meta = CAT_META[sp.cat] || { label: 'Aktivita', color: '#ffffff' };
+          return `<div class="item-row event-sport-card"><div class="event-sport-head"><div class="badge"><span class="badge-dot" style="background:${meta.color}"></span>${meta.label}</div></div>${renderSportMetricBoxesHtml(sp)}${sp.note ? `<div class="event-sport-note">${escapeHTML(sp.note)}</div>` : ''}</div>`;
+        }).join('');
+        const eventsHtml = dayEvents.map(ev => {
+          const meta = CAT_META.test;
+          return `<div class="item-row"><div class="item-main"><div class="badge"><span class="badge-dot" style="background:${meta.color}"></span>${meta.label}</div><div class="item-title">${escapeHTML(ev.subject || 'Test')}</div><div class="item-meta">${escapeHTML(ev.note || 'Bez poznámky')}</div></div><div class="item-actions"><button type="button" class="btn btn-sm btn-danger" data-del-event="${ev.id}">Smazat</button></div></div>`;
+        }).join('');
+        listEl.innerHTML = sportsHtml + eventsHtml;
+      }
+
+      document.getElementById('day-events-list').addEventListener('click', e => {
+        const delEventBtn = e.target.closest('[data-del-event]');
+        if (!delEventBtn) return;
+        const ev = events.find(x => x.id === delEventBtn.dataset.delEvent);
+        if (!ev || !confirmDelete(`test ${ev.subject || ''}`)) return;
+        events = events.filter(x => x.id !== ev.id);
+        saveJSON(STORAGE_EVENTS, events);
+        renderCalendar(); renderDayEvents();
+      });
+
+      function renderSelectedDayMatches() {
+        const listEl = document.getElementById('selected-day-matches-list');
+        const dayMatches = matches.filter(m => m.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
+        if (!dayMatches.length) {
+          listEl.innerHTML = '<div class="empty-state">Žádné zápasy na tento den</div>';
+          return;
+        }
+        listEl.innerHTML = dayMatches.map(m => {
+          const sport = detectSport(m);
+          return `<div class="item-row"><div class="item-main"><div class="match-teams">${renderTeamWithLogo(m.home, sport, 'home')}${renderTeamWithLogo(m.away, sport, 'away')}</div><div class="item-meta">${escapeHTML(m.time)} • ${escapeHTML(m.channel)}</div></div></div>`;
+        }).join('');
+      }
+
+      const sportModal = document.getElementById('sport-modal');
+      const sportCatBtns = document.querySelectorAll('#sport-cat-picker .cat-pill');
+      const spFieldsDist = document.getElementById('sp-fields-distance');
+      const spFieldsKolo = document.getElementById('sp-fields-kolo');
+      const spFieldsCviceni = document.getElementById('sp-fields-cviceni');
+      const spDistLabel = document.getElementById('sp-dist-label');
+
+      function updateSportModalFields() {
+        sportCatBtns.forEach(b => b.classList.toggle('active', b.dataset.cat === modalSportCat));
+        spFieldsDist.classList.toggle('hidden', modalSportCat === 'cviceni');
+        spFieldsKolo.classList.toggle('hidden', modalSportCat !== 'kolo');
+        spFieldsCviceni.classList.toggle('hidden', modalSportCat !== 'cviceni');
+        spDistLabel.textContent = modalSportCat === 'plavani' ? 'Vzdálenost (m)' : 'Vzdálenost (km)';
+      }
+
+      function resetSportModal() {
+        document.getElementById('sp-edit-id').value = '';
+        document.getElementById('sport-form').reset();
+        document.getElementById('sp-date').value = todayISO();
+        document.getElementById('sport-modal-title').textContent = 'Přidat sportovní aktivitu';
+        document.getElementById('sport-submit-btn').textContent = 'Uložit aktivitu';
+      }
+
+      document.getElementById('open-sport-modal').addEventListener('click', () => { resetSportModal(); modalSportCat = activeSport; updateSportModalFields(); sportModal.classList.add('open'); });
+      document.getElementById('close-sport-modal').addEventListener('click', () => sportModal.classList.remove('open'));
+      sportModal.addEventListener('click', e => { if (e.target === sportModal) sportModal.classList.remove('open'); });
+      document.getElementById('sport-cat-picker').addEventListener('click', e => { const btn = e.target.closest('.cat-pill'); if (!btn) return; modalSportCat = btn.dataset.cat; updateSportModalFields(); });
+
+      document.getElementById('sport-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('sp-edit-id').value;
+        const actData = { id: editId || ('sp_' + Date.now()), cat: modalSportCat, date: document.getElementById('sp-date').value, note: document.getElementById('sp-note').value.trim() };
+        if (modalSportCat === 'cviceni') {
+          actData.duration = parseFloat(document.getElementById('sp-duration').value) || 0;
+        } else {
+          actData.dist = parseFloat(document.getElementById('sp-dist').value) || 0;
+          actData.time = parseFloat(document.getElementById('sp-time').value) || 0;
+          if (modalSportCat === 'kolo') actData.elev = parseFloat(document.getElementById('sp-elev').value) || 0;
+        }
+        if (editId) { const idx = sports.findIndex(x => x.id === editId); if (idx > -1) sports[idx] = actData; } else sports.push(actData);
+        saveJSON(STORAGE_SPORTS, sports);
+        activeSport = modalSportCat;
+        document.querySelectorAll('#sport-segmented .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sport === activeSport));
+        resetSportModal(); sportModal.classList.remove('open');
+        renderCalendar(); renderDayEvents(); renderSport();
+      });
+
+      document.getElementById('sport-segmented').addEventListener('click', e => {
+        const btn = e.target.closest('.seg-btn'); if (!btn) return;
+        activeSport = btn.dataset.sport;
+        document.querySelectorAll('#sport-segmented .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderSport();
+      });
+
+      document.getElementById('toggle-all-activities').addEventListener('click', () => { showAllActivities = !showAllActivities; renderSportActivitiesList(); });
+      document.getElementById('all-activities-list').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-edit-sport-ev]');
+        if (editBtn) {
+          const act = sports.find(x => x.id === editBtn.dataset.editSportEv); if (!act) return;
+          document.getElementById('sp-edit-id').value = act.id; document.getElementById('sp-date').value = act.date;
+          document.getElementById('sp-dist').value = act.dist ?? ''; document.getElementById('sp-time').value = act.time ?? '';
+          document.getElementById('sp-elev').value = act.elev ?? ''; document.getElementById('sp-duration').value = act.duration ?? '';
+          document.getElementById('sp-note').value = act.note || ''; modalSportCat = act.cat; updateSportModalFields();
+          document.getElementById('sport-modal-title').textContent = 'Upravit aktivitu'; document.getElementById('sport-submit-btn').textContent = 'Uložit změny';
+          sportModal.classList.add('open'); return;
+        }
+        const btn = e.target.closest('[data-del-sport-ev]'); if (!btn) return;
+        const act = sports.find(x => x.id === btn.dataset.delSportEv);
+        if (!act || !confirmDelete(`aktivitu (${formatDateCS(act.date)})`)) return;
+        sports = sports.filter(x => x.id !== act.id); saveJSON(STORAGE_SPORTS, sports);
+        renderCalendar(); renderDayEvents(); renderSport();
+      });
+
+      function matchLoopInNote(note) {
+        const m = (note || '').toLowerCase().match(/okruh\s*#?\s*([1-6])\b/);
+        return m ? `Okruh #${m[1]}` : null;
+      }
+
+      function renderKoloLoops() {
+        const card = document.getElementById('kolo-loops-card');
+        const grid = document.getElementById('kolo-loops-grid');
+        card.classList.toggle('hidden', activeSport !== 'kolo');
+        if (activeSport !== 'kolo') return;
+        const bestByLoop = {};
+        sports.filter(ev => ev.cat === 'kolo' && ev.time > 0 && ev.note).forEach(ev => {
+          const loopName = matchLoopInNote(ev.note);
+          if (loopName && (!bestByLoop[loopName] || ev.time < bestByLoop[loopName].time)) bestByLoop[loopName] = ev;
+        });
+        grid.innerHTML = KOLO_LOOPS.map(loop => {
+          const best = bestByLoop[loop];
+          const imgHtml = KOLO_LOOP_IMAGES[loop] ? `<img class="loop-thumb" src="${KOLO_LOOP_IMAGES[loop]}" alt="${escapeHTML(loop)}" onerror="this.style.display='none'" />` : '';
+          if (!best) return `<div class="loop-card"><div class="loop-content"><div class="loop-name">${loop}</div><div class="loop-time">–</div><div class="loop-meta">Zatím bez záznamu</div></div>${imgHtml}</div>`;
+          const speed = best.dist > 0 && best.time > 0 ? `${(best.dist / (best.time / 60)).toFixed(1)} km/h` : null;
+          return `<div class="loop-card"><div class="loop-content"><div class="loop-name">${loop}</div><div class="loop-time">${formatHoursMinutes(best.time)}</div><div class="loop-meta">${[formatDateCS(best.date), best.dist ? `${best.dist} km` : null, speed].filter(Boolean).join(' • ')}</div></div>${imgHtml}</div>`;
+        }).join('');
+      }
+
+      function renderSport() {
+        const yearNow = new Date().getFullYear();
+        const items = sports.filter(ev => ev.cat === activeSport);
+        const itemsYear = items.filter(ev => ev.date.startsWith(`${yearNow}-`));
+        let cards = [], monthlyVals = new Array(12).fill(0), unit = 'km';
+
+        if (activeSport === 'kolo') {
+          cards = [
+            { label: 'Celková vzdálenost', val: `${items.reduce((s, x) => s + (x.dist || 0), 0).toFixed(1)} km` },
+            { label: 'Vzdálenost tento rok', val: `${itemsYear.reduce((s, x) => s + (x.dist || 0), 0).toFixed(1)} km` },
+            { label: 'Celkové převýšení', val: `${Math.round(items.reduce((s, x) => s + (x.elev || 0), 0))} m` },
+            { label: 'Převýšení tento rok', val: `${Math.round(itemsYear.reduce((s, x) => s + (x.elev || 0), 0))} m` }
+          ];
+          itemsYear.forEach(x => { const m = Number(x.date.split('-')[1]) - 1; if (m >= 0 && m < 12) monthlyVals[m] += (x.dist || 0); });
+        } else if (activeSport === 'beh') {
+          const td = items.reduce((s, x) => s + (x.dist || 0), 0), tt = items.reduce((s, x) => s + (x.time || 0), 0);
+          const paces = items.filter(x => x.dist > 0 && x.time > 0).map(x => x.time / x.dist);
+          cards = [
+            { label: 'Celková vzdálenost', val: `${td.toFixed(1)} km` },
+            { label: 'Vzdálenost tento rok', val: `${itemsYear.reduce((s, x) => s + (x.dist || 0), 0).toFixed(1)} km` },
+            { label: 'Průměrné tempo', val: formatPace(td > 0 && tt > 0 ? tt / td : 0) },
+            { label: 'Nejlepší tempo', val: formatPace(paces.length ? Math.min(...paces) : 0) }
+          ];
+          itemsYear.forEach(x => { const m = Number(x.date.split('-')[1]) - 1; if (m >= 0 && m < 12) monthlyVals[m] += (x.dist || 0); });
+        } else if (activeSport === 'plavani') {
+          unit = 'm';
+          const timed = items.filter(x => x.dist > 0 && x.time > 0);
+          const tm = timed.reduce((s, x) => s + x.dist, 0), tt = timed.reduce((s, x) => s + x.time, 0);
+          const paces = timed.map(x => x.time / (x.dist / 100));
+          cards = [
+            { label: 'Celková vzdálenost', val: `${Math.round(items.reduce((s, x) => s + (x.dist || 0), 0))} m` },
+            { label: 'Vzdálenost tento rok', val: `${Math.round(itemsYear.reduce((s, x) => s + (x.dist || 0), 0))} m` },
+            { label: 'Průměrné tempo', val: formatPace100m(tm > 0 && tt > 0 ? tt / (tm / 100) : 0) },
+            { label: 'Nejlepší tempo', val: formatPace100m(paces.length ? Math.min(...paces) : 0) }
+          ];
+          itemsYear.forEach(x => { const m = Number(x.date.split('-')[1]) - 1; if (m >= 0 && m < 12) monthlyVals[m] += (x.dist || 0); });
+        } else {
+          unit = 'min';
+          cards = [
+            { label: 'Čas za celou dobu', val: formatHoursMinutes(items.reduce((s, x) => s + (x.duration || 0), 0)) },
+            { label: 'Čas tento rok', val: formatHoursMinutes(itemsYear.reduce((s, x) => s + (x.duration || 0), 0)) }
+          ];
+          itemsYear.forEach(x => { const m = Number(x.date.split('-')[1]) - 1; if (m >= 0 && m < 12) monthlyVals[m] += (x.duration || 0); });
+        }
+
+        document.getElementById('sport-stats-grid').innerHTML = cards.map(c => `<div class="stat-card"><div class="stat-label">${c.label}</div><div class="stat-value">${c.val}</div></div>`).join('');
+        const maxVal = Math.max(...monthlyVals, 1);
+        document.getElementById('sport-chart').innerHTML = monthlyVals.map((v, idx) => {
+          const pct = Math.round((v / maxVal) * 100);
+          const label = v > 0 ? (unit === 'min' ? formatHoursMinutes(v) : (unit === 'm' ? `${Math.round(v)} m` : `${v.toFixed(1)} km`)) : '';
+          return `<div class="chart-col"><div class="chart-val">${label}</div><div class="chart-bar-bg"><div class="chart-bar" style="height:${pct}%;"></div></div><div class="chart-month">${MONTHS_SHORT[idx]}</div></div>`;
+        }).join('');
+
+        const yearMap = new Map();
+        items.forEach(ev => { const yr = ev.date.split('-')[0]; if (yr) yearMap.set(yr, (yearMap.get(yr) || 0) + (activeSport === 'cviceni' ? (ev.duration || 0) : (ev.dist || 0))); });
+        const yearsSorted = [...yearMap.keys()].sort();
+        const yearChartEl = document.getElementById('sport-year-chart');
+        if (!yearsSorted.length) yearChartEl.innerHTML = '<div class="empty-state" style="width:100%;">Zatím žádná data</div>';
+        else {
+          const maxY = Math.max(...yearsSorted.map(yr => yearMap.get(yr) || 0), 1);
+          yearChartEl.innerHTML = yearsSorted.map(yr => {
+            const v = yearMap.get(yr) || 0;
+            return `<div class="chart-col"><div class="chart-val">${activeSport === 'cviceni' ? formatHoursMinutes(v) : (activeSport === 'plavani' ? `${Math.round(v)} m` : `${v.toFixed(1)} km`)}</div><div class="chart-bar-bg"><div class="chart-bar" style="height:${Math.round((v / maxY) * 100)}%;"></div></div><div class="chart-month">${yr}</div></div>`;
+          }).join('');
+        }
+
+        const speedCard = document.getElementById('kolo-speed-year-card');
+        speedCard.classList.toggle('hidden', activeSport !== 'kolo');
+        if (activeSport === 'kolo') {
+          const speedMap = new Map();
+          items.forEach(ev => { const yr = ev.date.split('-')[0]; if (!yr || !(ev.dist > 0) || !(ev.time > 0)) return; const cur = speedMap.get(yr) || { dist: 0, time: 0 }; cur.dist += ev.dist; cur.time += ev.time; speedMap.set(yr, cur); });
+          const sy = [...speedMap.keys()].sort();
+          const scEl = document.getElementById('kolo-speed-year-chart');
+          if (!sy.length) scEl.innerHTML = '<div class="empty-state" style="width:100%;">Zatím žádná data</div>';
+          else {
+            const vals = sy.map(yr => { const s = speedMap.get(yr); return s.time > 0 ? s.dist / (s.time / 60) : 0; });
+            const maxS = Math.max(...vals, 1);
+            scEl.innerHTML = sy.map((yr, i) => `<div class="chart-col"><div class="chart-val">${vals[i].toFixed(1)} km/h</div><div class="chart-bar-bg"><div class="chart-bar" style="height:${Math.round((vals[i] / maxS) * 100)}%;"></div></div><div class="chart-month">${yr}</div></div>`).join('');
+          }
+        }
+        renderKoloLoops(); renderSportActivitiesList();
+      }
+
+      function renderSportActivitiesList() {
+        const toggleBtn = document.getElementById('toggle-all-activities');
+        const listEl = document.getElementById('all-activities-list');
+        toggleBtn.textContent = showAllActivities ? 'Skrýt všechny aktivity' : 'Zobrazit všechny aktivity';
+        listEl.classList.toggle('hidden', !showAllActivities);
+        if (!showAllActivities) return;
+        const items = sports.filter(ev => ev.cat === activeSport).sort((a, b) => b.date.localeCompare(a.date));
+        listEl.innerHTML = items.length ? items.map(act => `<div class="item-row event-sport-card"><div class="event-sport-head"><div class="event-sport-date">${formatDateCS(act.date)}</div><div class="item-actions"><button type="button" class="btn btn-sm" data-edit-sport-ev="${act.id}">Upravit</button><button type="button" class="btn btn-sm btn-danger" data-del-sport-ev="${act.id}">Smazat</button></div></div>${renderSportMetricBoxesHtml(act)}${act.note ? `<div class="event-sport-note">${escapeHTML(act.note)}</div>` : ''}</div>`).join('') : '<div class="empty-state">Žádné záznamy</div>';
+      }
+
+      const sportSelect = document.getElementById('match-sport');
+      const channelSelect = document.getElementById('match-channel');
+      const customWrap = document.getElementById('custom-channel-wrap');
+      const customInput = document.getElementById('match-channel-custom');
+
+      function attachTeamAutocomplete(input, menu, getSportFn) {
+        let matchesList = [], activeIdx = -1;
+        function closeMenu() { menu.classList.add('hidden'); menu.innerHTML = ''; matchesList = []; activeIdx = -1; }
+        function renderMenu() {
+          const sp = getSportFn ? getSportFn() : 'football';
+          if (sp === 'floorball') return closeMenu();
+          const q = normalizeTeam(input.value);
+          matchesList = (sp === 'hockey' ? HOCKEY_TEAM_CATALOG : TEAM_CATALOG).filter(t => !q || normalizeTeam(t.name).includes(q) || (t.aliases || []).some(a => normalizeTeam(a).includes(q))).slice(0, 7);
+          if (!matchesList.length) return closeMenu();
+          activeIdx = 0;
+          menu.innerHTML = matchesList.map((t, idx) => `<button type="button" class="autocomplete-item ${idx === 0 ? 'active' : ''}" data-idx="${idx}"><span class="team-inline"><img class="team-logo" src="${t.logo}" alt="" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${DEFAULT_TEAM_LOGO}';}else{this.style.opacity='0.35';}" /><span>${escapeHTML(t.name)}</span></span><span class="autocomplete-league">${escapeHTML(t.league)}</span></button>`).join('');
+          menu.classList.remove('hidden');
+        }
+        input.addEventListener('focus', renderMenu); input.addEventListener('input', renderMenu);
+        menu.addEventListener('mousedown', e => { const btn = e.target.closest('.autocomplete-item'); if (!btn) return; e.preventDefault(); input.value = matchesList[Number(btn.dataset.idx)].name; closeMenu(); });
+        input.addEventListener('blur', () => setTimeout(closeMenu, 140));
+      }
+      attachTeamAutocomplete(document.getElementById('match-home'), document.getElementById('match-home-menu'), () => sportSelect.value);
+      attachTeamAutocomplete(document.getElementById('match-away'), document.getElementById('match-away-menu'), () => sportSelect.value);
+      channelSelect.addEventListener('change', () => customWrap.classList.toggle('hidden', channelSelect.value !== '__custom__'));
+
+      function resetMatchForm() {
+        document.getElementById('match-edit-id').value = ''; document.getElementById('match-form').reset();
+        sportSelect.value = 'football'; document.getElementById('match-date').value = todayISO(); channelSelect.value = 'Oneplay';
+        customWrap.classList.add('hidden'); document.getElementById('match-form-title').textContent = 'Přidat zápas';
+        document.getElementById('match-submit-btn').textContent = 'Uložit zápas'; document.getElementById('match-cancel-edit').classList.add('hidden');
+      }
+      document.getElementById('match-cancel-edit').addEventListener('click', resetMatchForm);
+      document.getElementById('match-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('match-edit-id').value;
+        const entry = { id: editId || ('m_' + Date.now()), sport: sportSelect.value, home: document.getElementById('match-home').value.trim(), away: document.getElementById('match-away').value.trim(), date: document.getElementById('match-date').value, time: document.getElementById('match-time').value, channel: channelSelect.value === '__custom__' ? (customInput.value.trim() || 'Stream') : channelSelect.value };
+        if (editId) { const i = matches.findIndex(m => m.id === editId); if (i > -1) matches[i] = entry; } else matches.push(entry);
+        saveJSON(STORAGE_MATCHES, matches); resetMatchForm(); renderCalendar(); renderMatchesList(); renderSelectedDayMatches();
+      });
+
+      function renderMatchesList() {
+        const container = document.getElementById('matches-grouped-list');
+        if (!matches.length) { container.innerHTML = '<div class="card"><div class="empty-state">Zatím žádné naplánované zápasy</div></div>'; return; }
+        const groups = {};
+        [...matches].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(m => { (groups[m.date] = groups[m.date] || []).push(m); });
+        container.innerHTML = Object.keys(groups).map(date => `<div class="match-group-title">${formatDateCS(date)}</div><div class="card" style="padding:10px;"><div class="list">${groups[date].map(m => `<div class="item-row"><div class="item-main"><div class="match-teams">${renderTeamWithLogo(m.home, detectSport(m), 'home')}${renderTeamWithLogo(m.away, detectSport(m), 'away')}</div><div class="item-meta">${escapeHTML(m.time)} • ${escapeHTML(m.channel)}</div></div><div class="item-actions"><button type="button" class="btn btn-sm" data-edit-match="${m.id}">Upravit</button><button type="button" class="btn btn-sm btn-danger" data-del-match="${m.id}">Smazat</button></div></div>`).join('')}</div></div>`).join('');
+      }
+
+      document.getElementById('matches-grouped-list').addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-del-match]');
+        if (delBtn) { const m = matches.find(x => x.id === delBtn.dataset.delMatch); if (!m || !confirmDelete(`${m.home} vs ${m.away}`)) return; matches = matches.filter(x => x.id !== m.id); saveJSON(STORAGE_MATCHES, matches); renderCalendar(); renderMatchesList(); renderSelectedDayMatches(); return; }
+        const editBtn = e.target.closest('[data-edit-match]');
+        if (editBtn) {
+          const m = matches.find(x => x.id === editBtn.dataset.editMatch); if (!m) return;
+          document.getElementById('match-edit-id').value = m.id; sportSelect.value = detectSport(m);
+          document.getElementById('match-home').value = m.home; document.getElementById('match-away').value = m.away;
+          document.getElementById('match-date').value = m.date; document.getElementById('match-time').value = m.time;
+          const hasOpt = [...channelSelect.options].some(o => o.value === m.channel);
+          if (hasOpt) { channelSelect.value = m.channel; customWrap.classList.add('hidden'); } else { channelSelect.value = '__custom__'; customWrap.classList.remove('hidden'); customInput.value = m.channel; }
+          document.getElementById('match-form-title').textContent = 'Upravit zápas'; document.getElementById('match-submit-btn').textContent = 'Uložit změny'; document.getElementById('match-cancel-edit').classList.remove('hidden');
+        }
+      });
+
+      const gradeSubjectSelect = document.getElementById('grade-subject');
+      const testSubjectSelect = document.getElementById('test-subject');
+      gradeSubjectSelect.innerHTML = testSubjectSelect.innerHTML = SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      function calcWeightedAvg(list) {
+        let sw = 0, svw = 0;
+        list.forEach(g => { const w = Number(g.weight) || 1; sw += w; svw += Number(g.value) * w; });
+        return sw > 0 ? svw / sw : null;
+      }
+
+      document.getElementById('grade-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const subject = gradeSubjectSelect.value;
+        grades.push({ id: 'g_' + Date.now(), subject, value: parseFloat(document.getElementById('grade-value').value), weight: parseInt(document.getElementById('grade-weight').value, 10) || 1, date: document.getElementById('grade-date').value || todayISO(), note: document.getElementById('grade-note').value.trim() });
+        saveJSON(STORAGE_GRADES, grades); selectedSubject = subject; testSubjectSelect.value = subject; document.getElementById('grade-note').value = ''; renderGrades();
+      });
+
+      document.getElementById('test-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const subject = testSubjectSelect.value, topic = document.getElementById('test-topic').value.trim(), date = document.getElementById('test-date').value || todayISO();
+        events.push({ id: 'ev_' + Date.now(), cat: 'test', subject, note: topic, date });
+        saveJSON(STORAGE_EVENTS, events);
+        const [y, m] = date.split('-').map(Number); viewDate = new Date(y, m - 1, 1); selectedDate = date;
+        document.getElementById('test-topic').value = '';
+        const st = document.getElementById('test-status'); st.textContent = `Přidáno do kalendáře (${formatDateCS(date)})`; setTimeout(() => { st.textContent = ''; }, 3000);
+        renderCalendar(); renderDayEvents(); renderSelectedDayMatches();
+      });
+
+      document.getElementById('grades-subjects-grid').addEventListener('click', e => {
+        const tile = e.target.closest('[data-subject]'); if (!tile) return;
+        selectedSubject = tile.dataset.subject; gradeSubjectSelect.value = testSubjectSelect.value = selectedSubject; renderGrades();
+      });
+
+      document.getElementById('grades-detail-list').addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-del-grade]'); if (!delBtn) return;
+        const g = grades.find(x => x.id === delBtn.dataset.delGrade);
+        if (!g || !confirmDelete(`známku ${formatGradeLabel(g.value)} z ${g.subject}`)) return;
+        grades = grades.filter(x => x.id !== g.id); saveJSON(STORAGE_GRADES, grades); renderGrades();
+      });
+
+      function renderGrades() {
+        const overallAvg = calcWeightedAvg(grades);
+        document.getElementById('grades-summary-grid').innerHTML = `
+          <div class="stat-card"><div class="stat-label">Průměr</div><div class="stat-value">${overallAvg !== null ? overallAvg.toFixed(2) : '–'}</div></div>
+          <div class="stat-card"><div class="stat-label">Známek</div><div class="stat-value">${grades.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Předmětů</div><div class="stat-value">${new Set(grades.map(g => g.subject)).size}/${SUBJECTS.length}</div></div>
+        `;
+        document.getElementById('grades-subjects-grid').innerHTML = SUBJECTS.map(subj => {
+          const avg = calcWeightedAvg(grades.filter(g => g.subject === subj));
+          return `<button type="button" class="subject-tile ${getAvgClass(avg)} ${subj === selectedSubject ? 'active' : ''}" data-subject="${subj}"><div class="subject-code">${subj}</div><div class="subject-avg">${avg !== null ? `Ø ${avg.toFixed(2)}` : '–'}</div></button>`;
+        }).join('');
+        const list = grades.filter(g => g.subject === selectedSubject).sort((a, b) => b.date.localeCompare(a.date));
+        const avg = calcWeightedAvg(list);
+        document.getElementById('grades-detail-title').textContent = avg !== null ? `${selectedSubject} • Ø ${avg.toFixed(2)}` : selectedSubject;
+        document.getElementById('grades-detail-list').innerHTML = list.length ? list.map(g => `<div class="item-row"><div class="item-main"><div class="item-title">Známka ${formatGradeLabel(g.value)} <span style="color:var(--text-muted);font-weight:500;">(v. ${g.weight || 1})</span></div><div class="item-meta">${formatDateCS(g.date)}${g.note ? ` • ${escapeHTML(g.note)}` : ''}</div></div><div class="item-actions"><button type="button" class="btn btn-sm btn-danger" data-del-grade="${g.id}">Smazat</button></div></div>`).join('') : '<div class="empty-state">Žádné známky</div>';
+      }
+
+      const cmSeasonsList = document.getElementById('cm-seasons-list');
+      const cmTrophiesList = document.getElementById('cm-trophies-list');
+      const normalizeTrophy = t => typeof t === 'string' ? { league: t, count: 1 } : { league: t?.league || '', count: Math.max(1, parseInt(t?.count, 10) || 1) };
+
+      function addTrophyRow(trophy = { league: '', count: 1 }) {
+        const norm = normalizeTrophy(trophy);
+        const row = document.createElement('div');
+        row.className = 'career-trophy-row'; row.dataset.count = String(norm.count);
+        row.innerHTML = `<input type="text" class="cm-trophy-league" placeholder="Liga / trofej" value="${escapeHTML(norm.league)}" /><div class="career-counter"><button type="button" class="career-counter-btn cm-trophy-dec">−</button><span class="career-counter-val">${norm.count}</span><button type="button" class="career-counter-btn cm-trophy-inc">+</button></div><button type="button" class="btn btn-sm btn-danger cm-remove-row">×</button>`;
+        cmTrophiesList.appendChild(row);
+      }
+
+      function addSeasonTableRow(container, league = '', place = '') {
+        const row = document.createElement('div');
+        row.className = 'career-sub-row';
+        row.innerHTML = `<input type="text" class="cm-st-league" placeholder="Liga" value="${escapeHTML(league)}" /><input type="text" class="cm-st-place" placeholder="X. místo" value="${escapeHTML(place)}" /><button type="button" class="btn btn-sm btn-danger cm-remove-table-row">×</button>`;
+        container.appendChild(row);
+      }
+
+      function addSeasonCard(seasonData = {}) {
+        const isPlayer = careerMode === 'player';
+        const card = document.createElement('div');
+        card.className = 'career-season-card';
+        card.innerHTML = `
+          <div class="career-season-card-head"><input type="text" class="cm-s-season" placeholder="Sezóna (např. 2026/27)" value="${escapeHTML(seasonData.season || '')}" /><button type="button" class="btn btn-sm btn-danger cm-remove-season">×</button></div>
+          ${isPlayer ? `<div class="autocomplete-wrap"><input type="text" class="cm-s-team" placeholder="Tým" value="${escapeHTML(seasonData.team || '')}" /><div class="autocomplete-menu hidden cm-s-team-menu"></div></div><div class="career-season-grid"><input type="number" min="0" class="cm-s-matches" placeholder="Zápasy" value="${escapeHTML(seasonData.matches ?? '')}" /><input type="number" step="0.1" min="0" max="10" class="cm-s-rating" placeholder="Hodnocení" value="${escapeHTML(seasonData.rating ?? '')}" /><input type="number" min="0" class="cm-s-goals" placeholder="Góly" value="${escapeHTML(seasonData.goals ?? '')}" /><input type="number" min="0" class="cm-s-assists" placeholder="Asistence" value="${escapeHTML(seasonData.assists ?? '')}" /></div>` : ''}
+          <div class="career-season-tables-box"><div class="career-sub-head"><span>Tabulky</span><button type="button" class="btn btn-sm cm-add-season-table">+ Tabulka</button></div><div class="career-sub-list cm-season-tables-list"></div></div>
+        `;
+        if (isPlayer) attachTeamAutocomplete(card.querySelector('.cm-s-team'), card.querySelector('.cm-s-team-menu'), () => 'football');
+        const tbList = card.querySelector('.cm-season-tables-list');
+        (seasonData.tables || []).forEach(tb => addSeasonTableRow(tbList, tb.league, tb.place));
+        cmSeasonsList.appendChild(card);
+      }
+
+      cmSeasonsList.addEventListener('click', e => {
+        if (e.target.closest('.cm-remove-season')) return e.target.closest('.career-season-card')?.remove();
+        if (e.target.closest('.cm-remove-table-row')) return e.target.closest('.career-sub-row')?.remove();
+        const addTb = e.target.closest('.cm-add-season-table');
+        if (addTb) addSeasonTableRow(addTb.closest('.career-season-tables-box').querySelector('.cm-season-tables-list'));
+      });
+      cmTrophiesList.addEventListener('click', e => {
+        const row = e.target.closest('.career-trophy-row'); if (!row) return;
+        if (e.target.closest('.cm-remove-row')) return row.remove();
+        let c = Math.max(1, parseInt(row.dataset.count, 10) || 1);
+        if (e.target.closest('.cm-trophy-inc')) c += 1;
+        if (e.target.closest('.cm-trophy-dec')) c = Math.max(1, c - 1);
+        row.dataset.count = String(c); row.querySelector('.career-counter-val').textContent = String(c);
+      });
+      document.getElementById('cm-add-season').addEventListener('click', () => addSeasonCard({ season: '' }));
+      document.getElementById('cm-add-trophy').addEventListener('click', () => addTrophyRow());
+
+      function syncCareerUI() {
+        const isClub = careerMode === 'club';
+        document.getElementById('cm-name-label').textContent = isClub ? 'Jméno týmu' : 'Jméno hráče';
+        document.getElementById('cm-club-wdl-row').classList.toggle('hidden', !isClub);
+        document.getElementById('cm-wdl-row').classList.toggle('hidden', isClub);
+        document.getElementById('cm-club-dl-row').classList.toggle('hidden', !isClub);
+        document.getElementById('cm-club-fields').classList.toggle('hidden', !isClub);
+        if (!document.getElementById('cm-edit-id').value) document.getElementById('career-form-title').textContent = isClub ? 'Club' : 'Player';
+      }
+
+      function resetCareerForm() {
+        document.getElementById('cm-edit-id').value = ''; document.getElementById('career-form').reset();
+        ['cm-matches','cm-wins','cm-wins-player','cm-draws','cm-losses','cm-draws-club','cm-losses-club','cm-gf','cm-ga'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
+        cmSeasonsList.innerHTML = ''; cmTrophiesList.innerHTML = '';
+        document.getElementById('cm-submit-btn').textContent = 'Uložit'; document.getElementById('cm-cancel-edit').classList.add('hidden'); syncCareerUI();
+      }
+      document.getElementById('cm-cancel-edit').addEventListener('click', resetCareerForm);
+      document.getElementById('career-owner-seg').addEventListener('click', e => { const b = e.target.closest('.seg-btn'); if (!b) return; careerOwner = b.dataset.owner; document.querySelectorAll('#career-owner-seg .seg-btn').forEach(x => x.classList.toggle('active', x === b)); resetCareerForm(); renderCareer(); });
+      document.getElementById('career-mode-seg').addEventListener('click', e => { const b = e.target.closest('.seg-btn'); if (!b) return; careerMode = b.dataset.mode; document.querySelectorAll('#career-mode-seg .seg-btn').forEach(x => x.classList.toggle('active', x === b)); resetCareerForm(); renderCareer(); });
+
+      document.getElementById('career-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('cm-edit-id').value, isClub = careerMode === 'club';
+        const trophies = [...cmTrophiesList.querySelectorAll('.career-trophy-row')].map(r => ({ league: r.querySelector('.cm-trophy-league').value.trim(), count: Math.max(1, parseInt(r.dataset.count, 10) || 1) })).filter(t => t.league);
+        const seasons = [...cmSeasonsList.querySelectorAll('.career-season-card')].map(card => ({
+          season: card.querySelector('.cm-s-season').value.trim() || 'Sezóna',
+          team: card.querySelector('.cm-s-team')?.value.trim() || '',
+          matches: parseInt(card.querySelector('.cm-s-matches')?.value, 10) || 0,
+          rating: parseFloat(card.querySelector('.cm-s-rating')?.value) || 0,
+          goals: parseInt(card.querySelector('.cm-s-goals')?.value, 10) || 0,
+          assists: parseInt(card.querySelector('.cm-s-assists')?.value, 10) || 0,
+          tables: [...card.querySelectorAll('.cm-season-tables-list .career-sub-row')].map(r => ({ league: r.querySelector('.cm-st-league').value.trim(), place: r.querySelector('.cm-st-place').value.trim() })).filter(t => t.league || t.place)
+        }));
+        const entry = {
+          id: editId || ('cm_' + Date.now()), owner: careerOwner, mode: careerMode, name: document.getElementById('cm-name').value.trim(),
+          matches: isClub ? (parseInt(document.getElementById('cm-matches').value, 10) || 0) : 0,
+          wins: parseInt(document.getElementById(isClub ? 'cm-wins' : 'cm-wins-player').value, 10) || 0,
+          draws: parseInt(document.getElementById(isClub ? 'cm-draws-club' : 'cm-draws').value, 10) || 0,
+          losses: parseInt(document.getElementById(isClub ? 'cm-losses-club' : 'cm-losses').value, 10) || 0,
+          goalsFor: isClub ? (parseInt(document.getElementById('cm-gf').value, 10) || 0) : 0,
+          goalsAgainst: isClub ? (parseInt(document.getElementById('cm-ga').value, 10) || 0) : 0,
+          bestWin: isClub ? document.getElementById('cm-best-win').value.trim() : '',
+          worstLoss: isClub ? document.getElementById('cm-worst-loss').value.trim() : '',
+          trophies, seasons
+        };
+        if (editId) careerSaves[careerSaves.findIndex(x => x.id === editId)] = entry; else careerSaves.push(entry);
+        saveJSON(STORAGE_CAREER, careerSaves); resetCareerForm(); renderCareer();
+      });
+
+      function renderCareer() {
+        const el = document.getElementById('career-entries-list');
+        const items = careerSaves.filter(x => x.owner === careerOwner && x.mode === careerMode);
+        if (!items.length) { el.innerHTML = '<div class="card"><div class="empty-state">Zatím žádné záznamy</div></div>'; return; }
+        el.innerHTML = items.map(item => {
+          const trophiesHtml = (item.trophies || []).length ? `<div class="career-tags">${item.trophies.map(normalizeTrophy).map(t => `<span class="career-tag">${escapeHTML(t.league)} ×${t.count}</span>`).join('')}</div>` : '';
+          const seasons = item.seasons || item.seasonStats || [];
+          const seasonsHtml = seasons.length ? `<div class="career-seasons-cards">${seasons.map(s => `<div class="career-season-view-box"><div class="career-season-title"><span>${escapeHTML(s.season)}</span>${item.mode === 'player' && s.team ? `<span class="career-season-team">${renderTeamWithLogo(s.team, 'football', 'home', 'career-season-logo')}</span>` : ''}</div>${item.mode === 'player' ? `<div class="career-season-stats"><div>Zápasy: <strong>${s.matches || 0}</strong></div><div>Hodnocení: <strong>${s.rating ? Number(s.rating).toFixed(1) : '–'}</strong></div><div>Góly: <strong>${s.goals || 0}</strong></div><div>Asistence: <strong>${s.assists || 0}</strong></div></div>` : ''}${(s.tables || []).length ? `<div class="career-tags">${s.tables.map(tb => `<span class="career-tag">${escapeHTML(tb.league)} • ${escapeHTML(tb.place)}</span>`).join('')}</div>` : ''}</div>`).join('')}</div>` : '';
+          return `<div class="card"><div class="card-header"><div class="card-title" style="font-size:18px;">${escapeHTML(item.name)}</div><div class="item-actions"><button type="button" class="btn btn-sm" data-edit-cm="${item.id}">Upravit</button><button type="button" class="btn btn-sm btn-danger" data-del-cm="${item.id}">Smazat</button></div></div><div class="career-kpi-grid"><div class="career-kpi"><div class="career-kpi-label">Zápasy</div><div class="career-kpi-val">${item.matches || seasons.reduce((a, s) => a + (Number(s.matches) || 0), 0)}</div></div><div class="career-kpi"><div class="career-kpi-label">V / R / P</div><div class="career-kpi-val">${item.wins || 0}/${item.draws || 0}/${item.losses || 0}</div></div>${item.mode === 'club' ? `<div class="career-kpi"><div class="career-kpi-label">Góly</div><div class="career-kpi-val">${item.goalsFor || 0}:${item.goalsAgainst || 0}</div></div><div class="career-kpi"><div class="career-kpi-label">Nej. výhra / prohra</div><div class="career-kpi-val">${escapeHTML(item.bestWin || '–')} / ${escapeHTML(item.worstLoss || '–')}</div></div>` : `<div class="career-kpi"><div class="career-kpi-label">G / A</div><div class="career-kpi-val">${seasons.reduce((a, s) => a + (Number(s.goals) || 0), 0)} / ${seasons.reduce((a, s) => a + (Number(s.assists) || 0), 0)}</div></div>`}</div>${trophiesHtml}${seasonsHtml}</div>`;
+        }).join('');
+      }
+
+      document.getElementById('career-entries-list').addEventListener('click', e => {
+        const del = e.target.closest('[data-del-cm]');
+        if (del) { const item = careerSaves.find(x => x.id === del.dataset.delCm); if (!item || !confirmDelete(item.name)) return; careerSaves = careerSaves.filter(x => x.id !== item.id); saveJSON(STORAGE_CAREER, careerSaves); renderCareer(); return; }
+        const ed = e.target.closest('[data-edit-cm]');
+        if (ed) {
+          const item = careerSaves.find(x => x.id === ed.dataset.editCm); if (!item) return;
+          careerOwner = item.owner; careerMode = item.mode;
+          document.querySelectorAll('#career-owner-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.owner === careerOwner));
+          document.querySelectorAll('#career-mode-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === careerMode));
+          document.getElementById('cm-edit-id').value = item.id; document.getElementById('cm-name').value = item.name || '';
+          document.getElementById('cm-matches').value = item.matches || 0; document.getElementById('cm-wins').value = item.wins || 0; document.getElementById('cm-wins-player').value = item.wins || 0;
+          document.getElementById('cm-draws').value = item.draws || 0; document.getElementById('cm-draws-club').value = item.draws || 0;
+          document.getElementById('cm-losses').value = item.losses || 0; document.getElementById('cm-losses-club').value = item.losses || 0;
+          document.getElementById('cm-gf').value = item.goalsFor || 0; document.getElementById('cm-ga').value = item.goalsAgainst || 0;
+          document.getElementById('cm-best-win').value = item.bestWin || ''; document.getElementById('cm-worst-loss').value = item.worstLoss || '';
+          cmTrophiesList.innerHTML = ''; (item.trophies || []).forEach(addTrophyRow);
+          cmSeasonsList.innerHTML = ''; (item.seasons || item.seasonStats || []).forEach(addSeasonCard);
+          document.getElementById('career-form-title').textContent = `Upravit – ${item.name}`; document.getElementById('cm-submit-btn').textContent = 'Uložit změny'; document.getElementById('cm-cancel-edit').classList.remove('hidden');
+          syncCareerUI(); contentEl.scrollTop = contentEl.scrollHeight;
+        }
+      });
+
+      document.getElementById('match-date').value = todayISO();
+      document.getElementById('grade-date').value = todayISO();
+      document.getElementById('test-date').value = todayISO();
+      syncCareerUI(); renderCalendar(); renderDayEvents(); renderSelectedDayMatches(); renderSport(); renderMatchesList(); renderGrades(); renderCareer();
+    });
+  </script>
+</body>
+</html>
