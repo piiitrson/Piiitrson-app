@@ -98,32 +98,28 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: stretch;
       width: 100%;
       max-width: 100%;
-      padding: 8px 10px calc(8px + var(--safe-bottom));
+      padding: 6px 8px calc(6px + var(--safe-bottom));
       background: rgba(16, 16, 18, 0.94);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       border-top: 1px solid var(--glass-border);
       user-select: none;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      overflow: hidden;
       animation: fadeIn 0.35s var(--ease-out);
     }
-    .sidebar::-webkit-scrollbar { display: none; }
 
     .sidebar-nav {
       position: relative;
-      display: flex;
-      flex-direction: row;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
-      gap: 6px;
+      gap: 3px;
       margin-top: 0;
-      flex: 0 0 auto;
-      width: max-content;
+      flex: 1 1 100%;
+      width: 100%;
     }
     .nav-indicator {
       position: absolute;
@@ -146,20 +142,27 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       text-align: center;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
-      padding: 7px 14px;
+      padding: 6px 4px;
       border-radius: 11px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 500;
-      width: auto;
-      flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
       transition: color 0.22s var(--ease-out), background 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+    }
+    .nav-btn span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .nav-btn:active { transform: scale(0.97); }
     .nav-btn.active {
@@ -168,8 +171,8 @@
       font-weight: 600;
     }
     .nav-icon {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       object-fit: contain;
       flex-shrink: 0;
       mix-blend-mode: screen;
@@ -340,12 +343,12 @@
     .loop-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; overflow-wrap: anywhere; }
     .loop-thumb { flex: 0 0 clamp(104px, 36%, 176px); width: clamp(104px, 36%, 176px); height: 88px; border-radius: 12px; object-fit: contain; padding: 4px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); }
 
-    .chart-wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 190px; padding: 10px 4px 4px; overflow-x: auto; }
-    .chart-col { flex: 1 0 34px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
-    .chart-bar-bg { width: 100%; max-width: 34px; flex: 1; display: flex; align-items: flex-end; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
-    .chart-bar { width: 100%; border-radius: 10px; background: rgba(255,255,255,0.85); transform-origin: bottom center; animation: barGrow 0.65s var(--ease-out) both; }
-    .chart-val { font-size: 9px; color: var(--text-dim); height: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .chart-month { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .chart-wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; height: 185px; padding: 8px 0 2px; width: 100%; overflow-x: hidden; }
+    .chart-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+    .chart-bar-bg { width: 100%; max-width: 24px; flex: 1; display: flex; align-items: flex-end; background: rgba(255,255,255,0.05); border-radius: 8px; overflow: hidden; }
+    .chart-bar { width: 100%; border-radius: 8px; background: rgba(255,255,255,0.85); transform-origin: bottom center; animation: barGrow 0.65s var(--ease-out) both; }
+    .chart-val { font-size: 7.5px; line-height: 1; color: var(--text-dim); height: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .chart-month { font-size: 9px; line-height: 1; color: var(--text-muted); font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .form-grid { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
@@ -1003,7 +1006,6 @@
           const target = btn.dataset.page;
           navBtns.forEach(b => b.classList.toggle('active', b === btn));
           syncSidebarIndicator();
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
           pages.forEach(p => { const isT = p.id === `page-${target}`; p.classList.toggle('active', isT); if (isT) { p.style.animation='none'; void p.offsetHeight; p.style.animation=''; } });
           if (contentEl) contentEl.scrollTop = 0;
           if (target === 'sport') { renderSport(); replayAnim(document.getElementById('sport-dynamic-panel'), 'panel-swap'); }
@@ -1169,7 +1171,7 @@
         statsGrid.innerHTML = cards.map(c=>`<div class="stat-card"><div class="stat-label">${c.label}</div><div class="stat-value">${c.val}</div></div>`).join('');
         const maxM = Math.max(...monthly,1);
         const mChart = document.getElementById('sport-chart');
-        mChart.innerHTML = monthly.map((v,i)=>`<div class="chart-col"><div class="chart-val">${v>0?(unit==='min'?formatHoursMinutes(v):unit==='m'?`${Math.round(v)} m`:`${v.toFixed(1)} km`):''}</div><div class="chart-bar-bg"><div class="chart-bar" style="height:${Math.round(v/maxM*100)}%"></div></div><div class="chart-month">${MONTHS_SHORT[i]}</div></div>`).join('');
+        mChart.innerHTML = monthly.map((v,i)=>`<div class="chart-col"><div class="chart-val">${v>0?(unit==='min'?Math.round(v)+'m':unit==='m'?`${Math.round(v)}`:`${v.toFixed(0)}`):''}</div><div class="chart-bar-bg"><div class="chart-bar" style="height:${Math.round(v/maxM*100)}%"></div></div><div class="chart-month">${MONTHS_SHORT[i]}</div></div>`).join('');
         const yearMap = new Map(); items.forEach(x=>{const y=x.date.split('-')[0]; if(y) yearMap.set(y,(yearMap.get(y)||0)+(activeSport==='cviceni'?(x.duration||0):(x.dist||0)));});
         const ys = [...yearMap.keys()].sort(), maxY = Math.max(...ys.map(y=>yearMap.get(y)),1);
         const yChart = document.getElementById('sport-year-chart');
